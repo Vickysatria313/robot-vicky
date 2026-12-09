@@ -35,6 +35,21 @@ class TestPIDController(unittest.TestCase):
         with self.assertRaises(ValueError):
             pid.update(5, 0)
 
+    def test_anti_windup(self):
+        pid = PIDController(
+            kp=0,
+            ki=1,
+            kd=0,
+            setpoint=10,
+            integral_limit=5
+        )
+
+        pid.update(0, 1)
+        pid.update(0, 1)
+        pid.update(0, 1)
+
+        self.assertEqual(pid.integral, 5)
+
 
 if __name__ == "__main__":
     unittest.main()

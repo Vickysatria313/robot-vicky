@@ -1,11 +1,19 @@
 class PIDController:
 
-    def __init__(self, kp, ki, kd, setpoint=0.0):
+    def __init__(
+        self,
+        kp,
+        ki,
+        kd,
+        setpoint=0.0,
+        integral_limit=None
+    ):
         self.kp = kp
         self.ki = ki
         self.kd = kd
-
         self.setpoint = setpoint
+
+        self.integral_limit = integral_limit
 
         self.integral = 0.0
         self.previous_error = 0.0
@@ -23,6 +31,14 @@ class PIDController:
 
         # Integral
         self.integral += error * dt
+
+        # Anti-Windup
+        if self.integral_limit is not None:
+            self.integral = max(
+                -self.integral_limit,
+                min(self.integral, self.integral_limit)
+            )
+
         i = self.ki * self.integral
 
         # Derivative
@@ -36,9 +52,7 @@ class PIDController:
 
         self.previous_error = error
 
-        output = p + i + d
-
-        return output
+        return p + i + d
 
     def reset(self):
         self.integral = 0.0
