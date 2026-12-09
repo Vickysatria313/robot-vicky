@@ -1,0 +1,32 @@
+name: PID Controller CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/anti-windup
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test:
+    name: Run PID Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run PID Unit Tests
+        run: |
+          PYTHONPATH=ros2_ws/src/robot_control python3 -m unittest discover \
+            -s ros2_ws/src/robot_control \
+            -p "test_*.py" \
+            -v
